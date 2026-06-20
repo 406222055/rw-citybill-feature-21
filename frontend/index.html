@@ -11,11 +11,12 @@
       <aside class="sidebar">
         <div>
           <div class="brand">城配结算台</div>
-          <div class="sub">订单、计费、出账、收款</div>
+          <div class="sub">订单、计费、出账、收款、催收</div>
         </div>
         <nav>
           <a href="#orders">订单</a>
           <a href="#settlements">结算</a>
+          <a href="#aging">账龄</a>
           <a href="#audit">记录</a>
         </nav>
       </aside>
@@ -24,7 +25,7 @@
         <section class="topbar">
           <div>
             <h1>城配物流订单计费结算</h1>
-            <p>录入订单后自动计费，确认结算单，再登记收款。</p>
+            <p>录入订单后自动计费，确认结算单，登记收款，追踪逾期。</p>
           </div>
           <button id="refreshBtn" class="ghost">刷新</button>
         </section>
@@ -104,11 +105,21 @@
           </section>
         </section>
 
+        <section class="aging-grid">
+          <section id="aging" class="panel wide">
+            <div class="panel-head">
+              <h2>应收账龄分布</h2>
+              <span>按到期日分组</span>
+            </div>
+            <div id="agingBars" class="aging-bars"></div>
+          </section>
+        </section>
+
         <section class="bottom-grid">
           <section id="settlements" class="panel">
             <div class="panel-head">
               <h2>结算单</h2>
-              <span>待收与已收</span>
+              <span>待收、已收与逾期</span>
             </div>
             <div id="settlementList" class="list"></div>
           </section>
@@ -122,6 +133,116 @@
           </section>
         </section>
       </main>
+    </div>
+
+    <div id="settleModal" class="modal hidden">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h3>生成结算单</h3>
+          <button class="close-btn" onclick="closeModal('settleModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="summary-row" id="settleSummary"></div>
+          <div class="grid2">
+            <label>
+              到期日（手动填写）
+              <input type="date" id="settleDueDate" />
+            </label>
+            <label>
+              或按账期天数（自动计算）
+              <select id="settleTermDays">
+                <option value="0">-- 选择账期 --</option>
+                <option value="7">7 天</option>
+                <option value="15">15 天</option>
+                <option value="30" selected>30 天</option>
+                <option value="45">45 天</option>
+                <option value="60">60 天</option>
+                <option value="90">90 天</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            备注
+            <textarea id="settleRemark" rows="3" placeholder="结算备注"></textarea>
+          </label>
+        </div>
+        <div class="modal-foot">
+          <button class="ghost" onclick="closeModal('settleModal')">取消</button>
+          <button id="settleConfirmBtn" class="primary">确认生成</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="payModal" class="modal hidden">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h3>确认收款</h3>
+          <button class="close-btn" onclick="closeModal('payModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="summary-row" id="paySummary"></div>
+          <div class="grid2">
+            <label>
+              实收金额（元）
+              <input type="number" id="payAmount" min="0" step="0.01" />
+            </label>
+            <label>
+              收款方式
+              <select id="payMethod">
+                <option value="bank">银行转账</option>
+                <option value="cash">现金</option>
+                <option value="wechat">微信</option>
+                <option value="alipay">支付宝</option>
+                <option value="check">支票</option>
+                <option value="other">其他</option>
+              </select>
+            </label>
+          </div>
+          <p class="hint" id="payHint"></p>
+        </div>
+        <div class="modal-foot">
+          <button class="ghost" onclick="closeModal('payModal')">取消</button>
+          <button id="payConfirmBtn" class="primary secondary">确认收款</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="detailModal" class="modal hidden detail-modal">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h3>结算单详情</h3>
+          <button class="close-btn" onclick="closeModal('detailModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div id="detailSettlement"></div>
+          <div class="detail-section">
+            <h4>催收记录</h4>
+            <form id="collectionForm" class="collection-form">
+              <div class="grid2">
+                <label>
+                  经办人
+                  <input id="collectionOperator" placeholder="例如：张会计" value="财务" />
+                </label>
+              </div>
+              <label>
+                催收内容
+                <textarea id="collectionContent" rows="3" placeholder="电话催收/微信提醒/上门拜访等记录"></textarea>
+              </label>
+              <div>
+                <button type="submit" class="primary">添加催收记录</button>
+              </div>
+            </form>
+            <div id="collectionTimeline" class="timeline"></div>
+          </div>
+          <div class="detail-section">
+            <h4>审核 / 操作日志</h4>
+            <div id="detailAuditLogs" class="timeline"></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="ghost" onclick="closeModal('detailModal')">关闭</button>
+        </div>
+      </div>
     </div>
 
     <script src="./app.js"></script>
