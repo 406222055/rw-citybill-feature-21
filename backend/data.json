@@ -1,7 +1,7 @@
 {
   "orders": [
     {
-      "id": "ord-063274535ba9",
+      "id": "ord-eab8bd5c0c6d",
       "orderNo": "ORD-20260619-001",
       "customerName": "星河便利店",
       "origin": "成都高新区仓",
@@ -16,11 +16,13 @@
       "weightFee": 1760,
       "urgentFee": 0,
       "totalFee": 12288,
-      "status": "draft",
-      "createdAt": "2026-06-20T11:00:00.152222+08:00"
+      "status": "settled",
+      "settlementId": "set-b3be9ae41147",
+      "createdAt": "2026-06-20T11:17:12.5203276+08:00",
+      "settledAt": "2026-06-20T14:17:15.5254957+08:00"
     },
     {
-      "id": "ord-92288d8c4ad0",
+      "id": "ord-b99fcbc8b8d4",
       "orderNo": "ORD-20260619-002",
       "customerName": "锦城生鲜",
       "origin": "龙泉分拨中心",
@@ -35,79 +37,183 @@
       "weightFee": 6080,
       "urgentFee": 4281,
       "totalFee": 28065,
-      "status": "paid",
-      "settlementId": "set-d3212656f02a",
-      "createdAt": "2026-06-20T12:30:00.152222+08:00",
-      "settledAt": "2026-06-20T14:00:03.7818638+08:00",
-      "paidAt": "2026-06-20T14:00:03.8012331+08:00",
-      "paymentMethod": "cash",
-      "settlementRemark": "????"
+      "status": "settled",
+      "settlementId": "set-59dedec2897c",
+      "createdAt": "2026-06-20T12:47:12.5203276+08:00",
+      "settledAt": "2026-06-20T14:17:15.5231747+08:00"
+    },
+    {
+      "id": "ord-4ea1568b5211",
+      "orderNo": "ORD-20260620-141715-7300",
+      "customerName": "锦城生鲜",
+      "origin": "X",
+      "destination": "Y",
+      "vehicleType": "van",
+      "distanceKm": 5,
+      "weightKg": 50,
+      "urgent": false,
+      "remark": "",
+      "baseFee": 2800,
+      "distanceFee": 2100,
+      "weightFee": 0,
+      "urgentFee": 0,
+      "totalFee": 4900,
+      "status": "settled",
+      "settlementId": "set-347fe23a7ceb",
+      "createdAt": "2026-06-20T14:17:15.5283073+08:00",
+      "settledAt": "2026-06-20T14:17:15.5296317+08:00"
+    },
+    {
+      "id": "ord-30610a385334",
+      "orderNo": "ORD-20260620-141715-8400",
+      "customerName": "锦城生鲜",
+      "origin": "Z",
+      "destination": "W",
+      "vehicleType": "truck",
+      "distanceKm": 8,
+      "weightKg": 80,
+      "urgent": false,
+      "remark": "",
+      "baseFee": 4600,
+      "distanceFee": 3360,
+      "weightFee": 0,
+      "urgentFee": 0,
+      "totalFee": 7960,
+      "status": "settled",
+      "settlementId": "set-e2593990861d",
+      "createdAt": "2026-06-20T14:17:15.5316184+08:00",
+      "settledAt": "2026-06-20T14:17:15.5326122+08:00"
     }
   ],
   "settlements": [
     {
-      "id": "set-d3212656f02a",
-      "settlementNo": "SET-20260620-140003-3800",
-      "orderId": "ord-92288d8c4ad0",
+      "id": "set-59dedec2897c",
+      "settlementNo": "SET-20260620-141715-4700",
+      "orderId": "ord-b99fcbc8b8d4",
       "orderNo": "ORD-20260619-002",
       "customerName": "锦城生鲜",
       "receivableFee": 28065,
-      "paidFee": 28065,
-      "outstandingFee": 0,
-      "dueDate": "2026-08-04T14:00:03.7818638+08:00",
+      "paidFee": 0,
+      "outstandingFee": 28065,
+      "dueDate": "2026-08-04T14:17:15.5231747+08:00",
       "overdue": false,
       "overdueDays": 0,
-      "status": "paid",
-      "createdAt": "2026-06-20T14:00:03.7818638+08:00",
-      "paidAt": "2026-06-20T14:00:03.8012331+08:00",
-      "paymentMethod": "cash",
-      "remark": "????"
+      "status": "unpaid",
+      "createdAt": "2026-06-20T14:17:15.5231747+08:00"
+    },
+    {
+      "id": "set-b3be9ae41147",
+      "settlementNo": "SET-20260620-141715-5700",
+      "orderId": "ord-eab8bd5c0c6d",
+      "orderNo": "ORD-20260619-001",
+      "customerName": "星河便利店",
+      "receivableFee": 12288,
+      "paidFee": 0,
+      "outstandingFee": 12288,
+      "dueDate": "2026-07-20T14:17:15.5254957+08:00",
+      "overdue": false,
+      "overdueDays": 0,
+      "status": "unpaid",
+      "createdAt": "2026-06-20T14:17:15.5254957+08:00"
+    },
+    {
+      "id": "set-347fe23a7ceb",
+      "settlementNo": "SET-20260620-141715-1700",
+      "orderId": "ord-4ea1568b5211",
+      "orderNo": "ORD-20260620-141715-7300",
+      "customerName": "锦城生鲜",
+      "receivableFee": 4900,
+      "paidFee": 0,
+      "outstandingFee": 4900,
+      "dueDate": "2026-08-04T14:17:15.5296317+08:00",
+      "overdue": false,
+      "overdueDays": 0,
+      "status": "unpaid",
+      "createdAt": "2026-06-20T14:17:15.5296317+08:00"
+    },
+    {
+      "id": "set-e2593990861d",
+      "settlementNo": "SET-20260620-141715-2200",
+      "orderId": "ord-30610a385334",
+      "orderNo": "ORD-20260620-141715-8400",
+      "customerName": "锦城生鲜",
+      "receivableFee": 7960,
+      "paidFee": 0,
+      "outstandingFee": 7960,
+      "dueDate": "2026-12-31T00:00:00Z",
+      "overdue": false,
+      "overdueDays": 0,
+      "status": "unpaid",
+      "createdAt": "2026-06-20T14:17:15.5326122+08:00"
     }
   ],
   "auditLogs": [
     {
-      "id": "log-f4a4157e22d1",
-      "orderId": "ord-063274535ba9",
+      "id": "log-a93e49ce4ec5",
+      "orderId": "ord-eab8bd5c0c6d",
       "action": "seed",
       "message": "初始化演示订单",
-      "createdAt": "2026-06-20T11:00:00.152222+08:00"
+      "createdAt": "2026-06-20T11:17:12.5203276+08:00"
     },
     {
-      "id": "log-983d0cee081c",
-      "orderId": "ord-92288d8c4ad0",
+      "id": "log-07a57d61797b",
+      "orderId": "ord-b99fcbc8b8d4",
       "action": "seed",
       "message": "初始化演示订单",
-      "createdAt": "2026-06-20T12:30:00.152222+08:00"
+      "createdAt": "2026-06-20T12:47:12.5203276+08:00"
     },
     {
-      "id": "log-6a92c3d09618",
-      "orderId": "ord-92288d8c4ad0",
+      "id": "log-3975628b870a",
+      "orderId": "ord-b99fcbc8b8d4",
       "action": "settle",
-      "message": "生成结算单 SET-20260620-140003-3800，账期 45 天，到期日 2026-08-04",
-      "createdAt": "2026-06-20T14:00:03.7818638+08:00"
+      "message": "生成结算单 SET-20260620-141715-4700，账期 45 天（指定账期），到期日 2026-08-04",
+      "createdAt": "2026-06-20T14:17:15.5231747+08:00"
     },
     {
-      "id": "log-679fdf810819",
-      "orderId": "ord-92288d8c4ad0",
-      "action": "collection",
-      "message": "催收记录：??????（经办人：?????）",
-      "createdAt": "2026-06-20T14:00:03.7903067+08:00"
+      "id": "log-c0480114b287",
+      "orderId": "ord-eab8bd5c0c6d",
+      "action": "settle",
+      "message": "生成结算单 SET-20260620-141715-5700，账期 30 天（默认30天），到期日 2026-07-20",
+      "createdAt": "2026-06-20T14:17:15.5254957+08:00"
     },
     {
-      "id": "log-39f1b8ada131",
-      "orderId": "ord-92288d8c4ad0",
-      "action": "pay",
-      "message": "全额收款 ¥280.65：cash",
-      "createdAt": "2026-06-20T14:00:03.8012331+08:00"
+      "id": "log-9a47b1230b9e",
+      "orderId": "ord-4ea1568b5211",
+      "action": "create",
+      "message": "创建订单并完成自动计费",
+      "createdAt": "2026-06-20T14:17:15.5283073+08:00"
+    },
+    {
+      "id": "log-23d50edff941",
+      "orderId": "ord-4ea1568b5211",
+      "action": "settle",
+      "message": "生成结算单 SET-20260620-141715-1700，账期 45 天（客户账期），到期日 2026-08-04",
+      "createdAt": "2026-06-20T14:17:15.5296317+08:00"
+    },
+    {
+      "id": "log-07a6d610c551",
+      "orderId": "ord-30610a385334",
+      "action": "create",
+      "message": "创建订单并完成自动计费",
+      "createdAt": "2026-06-20T14:17:15.5316184+08:00"
+    },
+    {
+      "id": "log-9d1c430d0676",
+      "orderId": "ord-30610a385334",
+      "action": "settle",
+      "message": "生成结算单 SET-20260620-141715-2200，到期日 2026-12-31（手动指定）",
+      "createdAt": "2026-06-20T14:17:15.5326122+08:00"
     }
   ],
-  "collectionRecords": [
+  "collectionRecords": [],
+  "customerTerms": [
     {
-      "id": "col-de2240b70d45",
-      "settlementId": "set-d3212656f02a",
-      "content": "??????",
-      "operator": "?????",
-      "createdAt": "2026-06-20T14:00:03.7903067+08:00"
+      "customerName": "锦城生鲜",
+      "paymentTermDays": 45
+    },
+    {
+      "customerName": "星河便利店",
+      "paymentTermDays": 30
     }
   ]
 }

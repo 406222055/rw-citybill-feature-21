@@ -89,11 +89,17 @@ type CollectionRecord struct {
 	CreatedAt    time.Time `json:"createdAt"`
 }
 
+type CustomerTerm struct {
+	CustomerName    string `json:"customerName"`
+	PaymentTermDays int    `json:"paymentTermDays"`
+}
+
 type StoreData struct {
 	Orders            []Order            `json:"orders"`
 	Settlements       []Settlement       `json:"settlements"`
 	AuditLogs         []AuditLog         `json:"auditLogs"`
 	CollectionRecords []CollectionRecord `json:"collectionRecords"`
+	CustomerTerms     []CustomerTerm     `json:"customerTerms"`
 }
 
 type App struct {
@@ -151,6 +157,7 @@ func main() {
 	mux.HandleFunc("/api/audit-logs", app.handleAuditLogs)
 	mux.HandleFunc("/api/collections", app.handleCollections)
 	mux.HandleFunc("/api/collections/", app.handleCollectionAction)
+	mux.HandleFunc("/api/customer-term", app.handleCustomerTerm)
 
 	exePath, err := os.Executable()
 	if err != nil {
@@ -510,6 +517,51 @@ func (a *App) handleCollectionAction(w http.ResponseWriter, r *http.Request) {
 	writeError(w, http.StatusNotFound, "not found")
 }
 
+func (a *App) handleCustomerTerm(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	name := strings.TrimSpace(r.URL.Query().Get("name"))
+	a.mu.Lock()
+	termDays := 0
+	if name != "" {
+		for _, ct := range a.data.CustomerTerms {
+			if ct.CustomerName == name {
+				termDays = ct.PaymentTermDays
+				break
+			}
+		}
+	}
+	a.mu.Unlock()
+	writeJSON(w, http.StatusOK, map[string]any{
+		"customerName":    name,
+		"paymentTermDays": termDays,
+	})
+}
+
+func (a *App) findCustomerTermLocked(customerName string) int {
+	for _, ct := range a.data.CustomerTerms {
+		if ct.CustomerName == customerName {
+			return ct.PaymentTermDays
+		}
+	}
+	return 0
+}
+
+func (a *App) saveCustomerTermLocked(customerName string, termDays int) {
+	for i := range a.data.CustomerTerms {
+		if a.data.CustomerTerms[i].CustomerName == customerName {
+			a.data.CustomerTerms[i].PaymentTermDays = termDays
+			return
+		}
+	}
+	a.data.CustomerTerms = append(a.data.CustomerTerms, CustomerTerm{
+		CustomerName:    customerName,
+		PaymentTermDays: termDays,
+	})
+}
+
 func (a *App) createCollection(w http.ResponseWriter, settlementID, content, operator string) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -579,21 +631,43 @@ func (a *App) settleOrder(w http.ResponseWriter, orderID, remark string, dueDate
 	}
 	now := time.Now()
 	var dueDate *time.Time
+	originalTermDays := paymentTermDays
+	termSource := ""
+
 	if strings.TrimSpace(dueDateStr) != "" {
 		if t, err := time.Parse("2006-01-02", strings.TrimSpace(dueDateStr)); err == nil {
 			dueDate = &t
 		} else if t, err := time.Parse(time.RFC3339, strings.TrimSpace(dueDateStr)); err == nil {
 			dueDate = &t
 		}
+		termSource = "手动指定日期"
 	}
-	if dueDate == nil && paymentTermDays > 0 {
-		t := now.AddDate(0, 0, paymentTermDays)
-		dueDate = &t
+
+	if dueDate == nil {
+		if paymentTermDays <= 0 {
+			paymentTermDays = a.findCustomerTermLocked(order.CustomerName)
+		}
+		if paymentTermDays > 0 {
+			t := now.AddDate(0, 0, paymentTermDays)
+			dueDate = &t
+			if originalTermDays > 0 {
+				termSource = "指定账期"
+				a.saveCustomerTermLocked(order.CustomerName, paymentTermDays)
+			} else if a.findCustomerTermLocked(order.CustomerName) > 0 {
+				termSource = "客户账期"
+			} else {
+				termSource = "默认30天"
+				a.saveCustomerTermLocked(order.CustomerName, paymentTermDays)
+			}
+		}
 	}
+
 	if dueDate == nil {
 		t := now.AddDate(0, 0, 30)
 		dueDate = &t
 		paymentTermDays = 30
+		termSource = "默认30天"
+		a.saveCustomerTermLocked(order.CustomerName, paymentTermDays)
 	}
 	settlement := Settlement{
 		ID:             newID("set"),
@@ -616,15 +690,26 @@ func (a *App) settleOrder(w http.ResponseWriter, orderID, remark string, dueDate
 	order.SettledAt = &now
 	order.SettlementRemark = settlement.Remark
 	a.data.Settlements = append(a.data.Settlements, settlement)
-	a.appendAuditLocked(order.ID, "settle",
-		fmt.Sprintf("生成结算单 %s，账期 %d 天，到期日 %s",
-			settlement.SettlementNo, paymentTermDays, dueDate.Format("2006-01-02")))
+	var settleMsg string
+	if termSource == "手动指定日期" {
+		settleMsg = fmt.Sprintf("生成结算单 %s，到期日 %s（手动指定）",
+			settlement.SettlementNo, dueDate.Format("2006-01-02"))
+	} else {
+		settleMsg = fmt.Sprintf("生成结算单 %s，账期 %d 天（%s），到期日 %s",
+			settlement.SettlementNo, paymentTermDays, termSource, dueDate.Format("2006-01-02"))
+	}
+	a.appendAuditLocked(order.ID, "settle", settleMsg)
 
 	if err := a.saveLocked(); err != nil {
 		writeError(w, http.StatusInternalServerError, "保存结算单失败")
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"order": order, "settlement": settlement})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"order":           order,
+		"settlement":      settlement,
+		"paymentTermDays": paymentTermDays,
+		"termSource":      termSource,
+	})
 }
 
 func (a *App) payOrder(w http.ResponseWriter, orderID, paymentMethod string, paidAmount int) {

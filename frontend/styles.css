@@ -613,6 +613,11 @@ th {
   background: #f8fafc;
   border-radius: 6px;
 }
+#settleTermHint {
+  color: var(--blue);
+  background: #eff6ff;
+  margin-top: 4px;
+}
 
 .detail-section {
   border-top: 1px dashed var(--line);

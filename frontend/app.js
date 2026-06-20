@@ -4,6 +4,7 @@ const api = {
   settlements: "/api/settlements",
   auditLogs: "/api/audit-logs",
   collections: "/api/collections",
+  customerTerm: "/api/customer-term",
 };
 
 const stateText = {
@@ -277,7 +278,7 @@ function closeModal(id) {
   if (el) el.classList.add("hidden");
 }
 
-function openSettleModal(orderId) {
+async function openSettleModal(orderId) {
   gSettleOrderId = orderId;
   const order = currentOrders.find((o) => o.id === orderId);
   if (!order) return;
@@ -292,7 +293,22 @@ function openSettleModal(orderId) {
   const dd = document.getElementById("settleDueDate");
   if (dd) dd.value = "";
   const td = document.getElementById("settleTermDays");
-  if (td) td.value = "30";
+  if (td) {
+    try {
+      const ct = await request(`/api/customer-term?name=${encodeURIComponent(order.customerName)}`);
+      if (ct.paymentTermDays > 0) {
+        td.value = String(ct.paymentTermDays);
+        const hint = document.getElementById("settleTermHint");
+        if (hint) hint.textContent = `已使用客户「${order.customerName}」默认账期 ${ct.paymentTermDays} 天`;
+      } else {
+        td.value = "30";
+        const hint = document.getElementById("settleTermHint");
+        if (hint) hint.textContent = "该客户暂无历史账期，已默认 30 天";
+      }
+    } catch {
+      td.value = "30";
+    }
+  }
   const rm = document.getElementById("settleRemark");
   if (rm) rm.value = "";
   openModal("settleModal");
